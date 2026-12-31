@@ -84,6 +84,43 @@ test('SessionStateStore persists installationId and per-session IDs across resta
   }
 })
 
+test('SessionStateStore.advanceWindow increments windowNumber, rotates contextWindowId, deduplicates compactionId, and persists', () => {
+  const dir = mkdtempSync(join(os.tmpdir(), 'dsh-ph-compact-'))
+  const statePath = join(dir, 'state.json')
+  try {
+    const store1 = new SessionStateStore({ statePath })
+    const before = store1.nextTurn('sess-compact-1', 'custom-keyruo')
+    assert.equal(before.windowNumber, 0)
+    assert.equal(before.windowId, `${before.sessionUuid}:0`)
+
+    // Advance on compaction cmp-1
+    const count1 = store1.advanceWindow('sess-compact-1', 'cmp-1')
+    assert.equal(count1, 1)
+    // Duplicate compactionId must be a no-op
+    const dupCount = store1.advanceWindow('sess-compact-1', 'cmp-1')
+    assert.equal(dupCount, 0)
+
+    const after1 = store1.nextTurn('sess-compact-1', 'custom-keyruo')
+    assert.equal(after1.sessionUuid, before.sessionUuid)
+    assert.equal(after1.threadId, before.threadId)
+    assert.equal(after1.installationId, before.installationId)
+    assert.equal(after1.windowNumber, 1)
+    assert.equal(after1.windowId, `${before.sessionUuid}:1`)
+    assert.notEqual(after1.contextWindowId, before.contextWindowId)
+
+    // Verify persistence across restart + second compaction
+    const store2 = new SessionStateStore({ statePath })
+    const count2 = store2.advanceWindow('sess-compact-1', 'cmp-2')
+    assert.equal(count2, 1)
+    const after2 = store2.nextTurn('sess-compact-1', 'custom-keyruo')
+    assert.equal(after2.windowNumber, 2)
+    assert.equal(after2.windowId, `${before.sessionUuid}:2`)
+    assert.notEqual(after2.contextWindowId, after1.contextWindowId)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test('applyHeaderPipeline follows ClientProfile transportHeaderPolicy and cleans leaks', async () => {
   const store = new SessionStateStore({ statePath: null })
   const rule = {
