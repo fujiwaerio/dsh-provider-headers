@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Provider Headers",
+    "description": "Dynamic per-provider outgoing HTTP header pipeline (add, clean, mutate) with persistent session state, optional node-http transport, and pluggable transport hooks."
+  }
+}

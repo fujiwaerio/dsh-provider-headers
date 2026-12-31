@@ -1,0 +1,70 @@
+{
+  "name": "@aoinyanko/dsh-provider-headers",
+  "version": "0.1.0",
+  "description": "Dynamic per-provider HTTP header pipeline (add / clean / mutate) with persistent session state, optional node-http transport, pluggable transport hooks, and DSH Web settings UI for DeepSeek Harness 0.4.x.",
+  "license": "MIT",
+  "icon": "icon.svg",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0",
+    "dsh": ">=0.4.0-alpha.1 <0.5.0"
+  },
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./pipeline": "./lib/pipeline.js",
+    "./transport": "./lib/transport.js",
+    "./state-store": "./lib/state-store.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "tools",
+    "locale/*.json",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-settings-models"
+      ]
+    },
+    "compatibility": {
+      "dsh": ">=0.4.0-alpha.1 <0.5.0"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.0",
+    "@deepseek-ai/schemastery": "^3.18.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fujiwaerio/dsh-provider-headers.git"
+  },
+  "homepage": "https://github.com/fujiwaerio/dsh-provider-headers#readme",
+  "bugs": {
+    "url": "https://github.com/fujiwaerio/dsh-provider-headers/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "cordis",
+    "headers",
+    "transport"
+  ]
+}

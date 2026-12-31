@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Provider Headers（請求標頭管線）",
+    "description": "按 Provider 自訂推論出站 HTTP 標頭（新增、清洗、動態改寫），支援持久化會話狀態、可選 node-http 傳輸層與預留可插拔 Transport 介面。"
+  }
+}
